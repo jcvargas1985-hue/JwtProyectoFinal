@@ -1,0 +1,70 @@
+﻿@page "/login"
+@*@layout LoginLayout  Luego crearemos este layout sencillo *@
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@using JwtProyectoFinal.Data
+@inject ApplicationDbContext Context
+@inject IJSRuntime JSRuntime
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Elevation="4" Class="pa-8">
+        <MudText Typo="Typo.h4" Align="Align.Center" GutterBottom="true">Bienvenido</MudText>
+        
+        <MudTextField @bind-Value="model.Email" Label="Email" Variant="Variant.Outlined" Class="my-4" />
+        <MudTextField @bind-Value="model.Password" Label="Contraseña" Variant="Variant.Outlined" 
+                      InputType="InputType.Password" />
+        
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" 
+                   Size="Size.Large" OnClick="HandleLogin" Class="mt-6">
+            Iniciar Sesión
+        </MudButton>
+    </MudPaper>
+</MudContainer>
+
+@using Microsoft.EntityFrameworkCore 
+@inject JwtProyectoFinal.Services.AuthService AuthService
+
+@code {
+    private LoginModel model = new();
+
+    private async Task HandleLogin()
+    {
+        var user = await Context.Usuarios
+            .FirstOrDefaultAsync(u => u.Username == model.Email && u.Password == model.Password);
+
+        // EN LOGIN.RAZOR
+        if (user != null)
+        {
+            string miToken = AuthService.GenerarToken(user);
+
+            // USAMOS AWAIT para esperar a que el navegador confirme que guardó el token
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "authToken", miToken);
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userName", user.Username);
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userRol", user.Role);
+            // Solo después de guardar, navegamos con recarga forzada
+            Navigation.NavigateTo("/proyectos", forceLoad: true);
+        }
+        if (user != null)
+        {
+            // ¡Aquí está la magia!
+            string miToken = AuthService.GenerarToken(user);
+
+            // En Login.razor, añade esto debajo de donde guardas el token:
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "userName", user.Username);
+
+            Snackbar.Add("Sesión iniciada con éxito", Severity.Success);
+            Navigation.NavigateTo("/proyectos", forceLoad: true);
+        }
+        else
+        {
+            Snackbar.Add("Credenciales incorrectas", Severity.Error);
+        }
+    }
+    public class LoginModel
+    {
+        public string Email { get; set; }
+        public string Password { get; set; }
+    }
+}
+
+   

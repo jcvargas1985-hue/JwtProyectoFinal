@@ -1,0 +1,70 @@
+﻿@inherits LayoutComponentBase
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+
+<MudThemeProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudText Typo="Typo.h5" Class="ml-3">Gestor de Proyectos</MudText>
+        <MudSpacer />
+
+        @if (!string.IsNullOrEmpty(nombreUsuario))
+        {
+            <MudText Class="mr-4">Hola, <b>@nombreUsuario</b></MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="CerrarSesion">Salir</MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Inherit" href="/login">Entrar</MudButton>
+        }
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="my-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private string? nombreUsuario;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Leemos el nombre. Si no hay, nombreUsuario será null y el botón de Salir desaparecerá
+            nombreUsuario = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "userName");
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Esto se ejecuta cada vez que cambias de página
+        await ObtenerUsuarioDeStorage();
+    }
+
+    private async Task ObtenerUsuarioDeStorage()
+    {
+        try
+        {
+            nombreUsuario = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "userName");
+            StateHasChanged();
+        }
+        catch { /* Ignorar si JS no está listo */ }
+    }
+
+    private async Task CerrarSesion()
+    {
+        // Borramos TODO lo que guardamos en el login
+        await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "authToken");
+        await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "userName");
+        await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "userRol");
+        // Forzamos la recarga total para que el Layout se entere del cambio
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}

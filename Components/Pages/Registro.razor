@@ -1,0 +1,62 @@
+﻿@page "/registro"
+@using JwtProyectoFinal.Entidades
+@using JwtProyectoFinal.Data
+@inject ApplicationDbContext Context
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Elevation="4" Class="pa-8">
+        <MudText Typo="Typo.h4" Align="Align.Center" GutterBottom="true">Crear Cuenta</MudText>
+
+        <MudTextField @bind-Value="nuevoUsuario.Username" Label="Email / Usuario" Variant="Variant.Outlined" Class="my-4" />
+
+        <MudTextField @bind-Value="nuevoUsuario.Password" Label="Contraseña" Variant="Variant.Outlined"
+                      InputType="InputType.Password" Class="mb-4" />
+
+        <MudSelect T="string" Label="Rol de Usuario" Variant="Variant.Outlined" @bind-Value="nuevoUsuario.Role">
+            <MudSelectItem Value="@("Usuario")" />
+            <MudSelectItem Value="@("Admin")" />
+        </MudSelect>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                   Size="Size.Large" OnClick="RegistrarUsuario" Class="mt-6">
+            Registrarme
+        </MudButton>
+
+        <MudButton Variant="Variant.Text" Color="Color.Secondary" FullWidth="true"
+                   OnClick="@(() => Navigation.NavigateTo("/login"))" Class="mt-2">
+            ¿Ya tienes cuenta? Inicia sesión
+        </MudButton>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private User nuevoUsuario = new User() ;
+
+    private async Task RegistrarUsuario()
+    {
+        try
+        {
+            // Validación básica
+            if (string.IsNullOrWhiteSpace(nuevoUsuario.Username) || string.IsNullOrWhiteSpace(nuevoUsuario.Password))
+            {
+                Snackbar.Add("Por favor, rellena todos los campos", Severity.Error);
+                return;
+            }
+
+            // Guardamos en la base de datos
+            Context.Usuarios.Add(nuevoUsuario);
+            await Context.SaveChangesAsync();
+
+            Snackbar.Add("¡Usuario registrado con éxito!", Severity.Success);
+
+            // Lo mandamos al login para que entre
+            Navigation.NavigateTo("/login");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Error al registrar: " + ex.Message, Severity.Error);
+        }
+    }
+}

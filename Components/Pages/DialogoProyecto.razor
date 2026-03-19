@@ -1,0 +1,45 @@
+﻿@using MudBlazor
+@using JwtProyectoFinal.Models
+@rendermode InteractiveServer
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Nuevo Proyecto</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudTextField @bind-Value="nuevoProyecto.Nombre" Label="Nombre" Required="true" />
+        <MudTextField @bind-Value="nuevoProyecto.Descripcion" Label="Descripción" Lines="3" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancelar">Cancelar</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Guardar">Guardar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    public MudBlazor.IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public Proyecto ProyectoParaEditar { get; set; }
+
+    private Proyecto nuevoProyecto = new Proyecto();
+
+    protected override void OnInitialized()
+    {
+        if (ProyectoParaEditar != null)
+        {
+            nuevoProyecto = ProyectoParaEditar;
+        }
+    }
+
+    private void Cancelar() => MudDialog?.Cancel();
+
+    private void Guardar()
+    {
+        if (!string.IsNullOrWhiteSpace(nuevoProyecto.Nombre))
+        {
+            MudDialog?.Close(DialogResult.Ok(nuevoProyecto));
+        }
+    }
+}
