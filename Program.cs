@@ -1,5 +1,6 @@
 ﻿using JwtProyectoFinal.Components;
 using JwtProyectoFinal.Data;
+using JwtProyectoFinal.Services;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor;
 using MudBlazor.Services;
@@ -26,8 +27,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite("Data Source=BaseDeDatosNueva.db"));
 
 builder.Services.AddScoped<JwtProyectoFinal.Services.AuthService>();
+builder.Services.AddScoped<ProyectoService>();
 var app = builder.Build();
-
 // 4. Configurar el pipeline de la aplicación
 if (!app.Environment.IsDevelopment())
 {
@@ -53,5 +54,4 @@ using (var scope = app.Services.CreateScope())
 }
 // -------------------------------------------------------
 
-app.Run();
 app.Run();
