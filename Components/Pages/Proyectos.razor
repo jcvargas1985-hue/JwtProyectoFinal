@@ -76,7 +76,7 @@ else if (estado == EstadoAuth.Autorizado)
         if (string.IsNullOrWhiteSpace(searchString))
             return true;
 
-        // Convertimos todo a minúsculas para que no importe si escribes "A" o "a"
+        // Convertimos todo a minúsculas
         var search = searchString.ToLower();
 
         if (proyecto.Nombre != null && proyecto.Nombre.ToLower().Contains(search))
